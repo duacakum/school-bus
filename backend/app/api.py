@@ -1,7 +1,10 @@
-from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+import secrets
+
+from fastapi import APIRouter, Header, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 from . import events, service, tgbot
+from .config import settings
 
 router = APIRouter()
 
@@ -9,6 +12,23 @@ router = APIRouter()
 class SubIn(BaseModel):
     endpoint: str
     keys: dict[str, str]
+
+
+class GpsIn(BaseModel):
+    lat: float
+    lng: float
+
+
+@router.post("/api/gps")
+async def gps(p: GpsIn, x_gps_token: str = Header(default="")):
+    """Живая позиция автобуса (необязательно). Без GPS_TOKEN в .env эндпоинт выключен."""
+    ok = settings.gps_token and secrets.compare_digest(x_gps_token.encode(), settings.gps_token.encode())
+    if not ok:
+        raise HTTPException(403, "GPS отключён или неверный токен")
+    if not (-90 <= p.lat <= 90 and -180 <= p.lng <= 180):
+        raise HTTPException(422, "Неверные координаты")
+    await events.hub.broadcast(f"gps:{p.lat:.6f},{p.lng:.6f}")
+    return {"ok": True}
 
 
 @router.get("/api/track/{token}")

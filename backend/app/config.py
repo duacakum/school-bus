@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:admin@example.com"
     outgoing_webhook_url: str = ""
+    gps_token: str = ""             # если задан — включает POST /api/gps для живой позиции автобуса
     leg_seconds: int = 240          # длительность перегона между остановками, сек
 
     @property

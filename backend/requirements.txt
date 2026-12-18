@@ -1,7 +1,8 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
 aiogram>=3.4
-sqlalchemy>=2.0.25
+sqlalchemy[asyncio]>=2.0.25
+greenlet>=3.0
 aiosqlite>=0.19
 pydantic-settings>=2.2
 pywebpush>=2.0

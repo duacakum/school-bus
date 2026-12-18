@@ -18,6 +18,8 @@ export default function TransitTimer({ state }: { state: TrackState }) {
 
   const rem = leg.seconds - (leg.elapsed + (now - state.received) / 1000);
   const over = rem <= 0;
+  const late = -rem;                    // сколько секунд просрочено
+  const overTxt = late >= 3600 ? `+${Math.floor(late / 3600)}ч` : `+${clock(late)}`;
   const frac = Math.max(0, Math.min(1, rem / leg.seconds));
   const ang = (-90 + 360 * frac) * (Math.PI / 180);
   const ticks = Math.max(2, Math.round(leg.seconds / 60));
@@ -51,12 +53,12 @@ export default function TransitTimer({ state }: { state: TrackState }) {
         <circle className="t-arc" cx="36" cy="36" r={R} transform="rotate(-90 36 36)"
                 strokeDasharray={C} strokeDashoffset={C * (1 - (over ? 1 : frac))} />
         {!over && <circle className="t-head" cx={36 + R * Math.cos(ang)} cy={36 + R * Math.sin(ang)} r="3" />}
-        <text className="t-time" x="36" y="41" textAnchor="middle">
-          {over ? `+${clock(-rem)}` : clock(Math.ceil(rem))}
+        <text className="t-time" x="36" y="41" textAnchor="middle" style={over && overTxt.length > 5 ? { fontSize: 12 } : undefined}>
+          {over ? overTxt : clock(Math.ceil(rem))}
         </text>
       </svg>
       <div className="t-txt">
-        <span className="t-cap">{over ? "Скоро подъедем" : "Автобус в пути"}</span>
+        <span className="t-cap">{over ? (late > 600 ? "Автобус задерживается" : "Скоро подъедем") : "Автобус в пути"}</span>
         <span className="t-main">{where}</span>
         {eta && <span className="t-eta">{eta}</span>}
       </div>

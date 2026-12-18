@@ -1,4 +1,4 @@
-:root{--ac:#ff5c00;--ac2:#ff8a3d;--bg:#000;--ink:#f4f1ec;--mut:#8d8a85;--line:#222;
+:root{--ac:#ff7a00;--ac2:#ff8a3d;--bg:#000;--ink:#f4f1ec;--mut:#8d8a85;--line:#1f1f1f;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}

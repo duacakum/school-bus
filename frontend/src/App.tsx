@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getState, setSkip, type TrackState } from "./api";
 import { headline } from "./headline";
 import IsometricRouteTracker from "./IsometricRouteTracker";
 import IPhoneMockup from "./IPhoneMockup";
+import MapView from "./MapView";
 import TransitTimer from "./TransitTimer";
+import { handleGpsMessage } from "./gps";
 import { enablePush, pushSupported, syncPush } from "./push";
 
 function useTracker(token: string) {
@@ -33,7 +35,7 @@ function useTracker(token: string) {
         retry = 0; setLive(true); load();
         ping = window.setInterval(() => ws?.readyState === 1 && ws.send("ping"), 25000);
       };
-      ws.onmessage = (e) => { if (e.data === "update") load(); };
+      ws.onmessage = (e) => { if (e.data === "update") load(); else handleGpsMessage(e.data); };
       ws.onclose = () => {
         setLive(false); clearInterval(ping);
         if (!closed) timer = window.setTimeout(open, Math.min(10000, 800 * 2 ** retry++));
@@ -100,6 +102,39 @@ function Parent({ token, framed }: { token: string; framed: boolean }) {
   const scRef = useRef<HTMLDivElement>(null);
   const [off, setOff] = useState<{ dir: "up" | "down"; top: number } | null>(null);
 
+  // Вид экрана: «Карта» по умолчанию; выбор помнится. Нет тайлов/сети → временно «Схема», чтобы экран не был пустым.
+  const [pref, setPref] = useState<"map" | "scheme">(() => {
+    try { return localStorage.getItem("bus.view") === "scheme" ? "scheme" : "map"; } catch { return "map"; }
+  });
+  const [failed, setFailed] = useState(false);
+  const view = failed ? "scheme" : pref;
+  const pick = (v: "map" | "scheme") => {
+    setPref(v); setFailed(false);
+    try { localStorage.setItem("bus.view", v); } catch { /* приватный режим */ }
+  };
+  const onMapFail = useCallback(() => {
+    setFailed(true); setToast("Карта недоступна — показана схема");
+    window.setTimeout(() => setToast(""), 4000);
+  }, []);
+
+  // Высоты шапки и нижней панели нужны карте и кнопкам поверх неё (CSS-переменные --hdr, --barh)
+  const appRef = useRef<HTMLDivElement>(null);
+  const ready = !!state;
+  useLayoutEffect(() => {
+    const app = appRef.current;
+    if (!app) return;
+    const top = app.querySelector(".top") as HTMLElement | null, bar = app.querySelector(".bar") as HTMLElement | null;
+    const set = () => {
+      app.style.setProperty("--hdr", `${top?.offsetHeight ?? 0}px`);
+      app.style.setProperty("--barh", `${bar?.offsetHeight ?? 0}px`);
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    if (top) ro.observe(top);
+    if (bar) ro.observe(bar);
+    return () => ro.disconnect();
+  }, [ready]);
+
   const say = (t: string) => { setToast(t); window.setTimeout(() => setToast(""), 3500); };
   const mineStatus = state?.stops.find((s) => s.mine)?.status;
   useEffect(() => { if (mineStatus === "arrived") navigator.vibrate?.([200, 100, 200]); }, [mineStatus]);
@@ -122,7 +157,7 @@ function Parent({ token, framed }: { token: string; framed: boolean }) {
     }, { root: sc, rootMargin: `-${top}px 0px -${bot}px 0px`, threshold: 0.01 });
     io.observe(el);
     return () => io.disconnect();
-  }, [stopsLen]);
+  }, [stopsLen, view]);
 
   function goMine() {
     const sc = scRef.current, el = sc?.querySelector(".st.mine");
@@ -146,7 +181,7 @@ function Parent({ token, framed }: { token: string; framed: boolean }) {
   if (!state || !h) return <Message title={error ? "Нет связи" : "Загружаем маршрут"} text={error ? "Проверьте интернет — мы переподключимся сами." : ""} />;
 
   return (
-    <div className={`app${framed ? " framed" : ""}`}
+    <div ref={appRef} className={`app${framed ? " framed" : ""}${view === "map" ? " mapmode" : ""}`}
          style={framed ? ({ "--sat": `${PHONE.top}px`, "--sab": `${PHONE.bottom}px` } as React.CSSProperties) : undefined}>
       {framed && <StatusBar />}
       <div className="scroll" ref={scRef}>
@@ -162,11 +197,20 @@ function Parent({ token, framed }: { token: string; framed: boolean }) {
           <Notify token={token} vapid={state.vapid_public_key} />
         </header>
 
-        <main className="stage">
-          <IsometricRouteTracker stops={state.stops} direction={state.direction}
-                                 phase={state.phase} name={state.student.name.split(" ")[0]}
-                                 leg={state.leg} received={state.received} />
-        </main>
+        {view === "scheme" && (
+          <main className="stage">
+            <IsometricRouteTracker stops={state.stops} direction={state.direction}
+                                   phase={state.phase} name={state.student.name.split(" ")[0]}
+                                   leg={state.leg} received={state.received} />
+          </main>
+        )}
+      </div>
+
+      {view === "map" && <MapView state={state} onFail={onMapFail} />}
+
+      <div className="vsw" role="group" aria-label="Вид маршрута">
+        <button className={view === "scheme" ? "on" : ""} aria-pressed={view === "scheme"} onClick={() => pick("scheme")}>Схема</button>
+        <button className={view === "map" ? "on" : ""} aria-pressed={view === "map"} onClick={() => pick("map")}>Карта</button>
       </div>
 
       {off && state.phase !== "completed" && !state.stops.find((s) => s.mine && s.status === "skipped") && (
@@ -179,10 +223,10 @@ function Parent({ token, framed }: { token: string; framed: boolean }) {
         {toast && <div className="toast">{toast}</div>}
         {state.can_unskip
           ? <button className="btn" disabled={busy} onClick={() => toggle(false)}>Вернуть в рейс</button>
-          : <button className={`btn${confirm ? " danger" : ""}`} disabled={busy || !state.can_skip} onClick={() => toggle(true)}>
+          : <button className={`btn${confirm ? " danger" : " ghost"}`} disabled={busy || !state.can_skip} onClick={() => toggle(true)}>
               {confirm ? "Точно не едем? Нажмите ещё раз" : "Сегодня не едем"}
             </button>}
-        {state.staff_phone && <a className="btn ghost" href={`tel:${state.staff_phone}`}>📞 Позвонить сопровождающему</a>}
+        {state.staff_phone && <a className="btn" href={`tel:${state.staff_phone}`}>📞 Позвонить сопровождающему</a>}
       </footer>
     </div>
   );

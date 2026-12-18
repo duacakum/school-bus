@@ -107,13 +107,17 @@ def main() -> None:
     up["STAFF_PHONE"] = ask("Телефон сопровождающего (для кнопки «Позвонить»)", cur.get("STAFF_PHONE", ""))
     up["BASE_URL"] = ask("Публичный адрес (после туннеля впишите https://…trycloudflare.com)", cur.get("BASE_URL", "http://localhost:8000")).rstrip("/")
 
+    print("\n=== 4. Карта ===\nТёмная карта Mapbox. Токен (публичный, начинается с pk.) берётся на account.mapbox.com → Tokens.")
+    up["VITE_MAPBOX_TOKEN"] = ask("VITE_MAPBOX_TOKEN (Enter — позже; тогда карта покажет подсказку)", cur.get("VITE_MAPBOX_TOKEN", ""))
+
     if not cur.get("VAPID_PRIVATE_KEY"):
         up["VAPID_PUBLIC_KEY"], up["VAPID_PRIVATE_KEY"] = vapid()
         print("\n✓ Сгенерированы ключи Web Push")
 
     ENV.write_text(write_env(base, up), encoding="utf-8")
     print(f"\n✓ Записан {ENV}\n\nДальше:\n  cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000\n"
-          f"  затем в Telegram напишите боту /start — появится карточка рейса.")
+          f"  затем в Telegram напишите боту /start — появится карточка рейса.\n"
+          f"Если вписали токен Mapbox — пересоберите сайт: cd frontend && npm run build")
 
 
 if __name__ == "__main__":
