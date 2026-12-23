@@ -159,7 +159,7 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
       localStorage.setItem(STORAGE_KEY, String(orderId));
       setOrderInfo({
         ok: true,
-        order_id: orderId,
+        order_id: typeof orderId === 'number' ? orderId : Number(orderId) || 0,
         invoice: `INV-${res.order_id ?? res.id ?? ""}`,
         status: res.status || "awaiting_payment",
         payment_status: res.payment_status || "unpaid",
@@ -175,7 +175,10 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
         const createdId = res.order_id ?? res.id;
         if (createdId) {
           try {
-            await refreshOrder(createdId);
+            const numericId = typeof createdId === 'number' ? createdId : Number(createdId);
+            if (Number.isFinite(numericId) && numericId > 0) {
+              await refreshOrder(numericId);
+            }
           } catch (_) {
             // не затираем успешное оформление заказа
           }
