@@ -80,3 +80,321 @@
 .mn-btns{display:flex;gap:8px;margin-top:4px}
 .mn-btns button{min-height:40px;padding:0 16px;background:#121212;color:#f4f1ec;border:1px solid #1f1f1f;border-radius:12px;font:inherit;font-size:13px;cursor:pointer}
 .mn-btns button.pc{background:#ff7a00;color:#000;border-color:#ff7a00;font-weight:700}
+
+.track-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #050505;
+  color: #f5f5f5;
+}
+
+.track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 16px 10px;
+}
+
+.track-map-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 56dvh;
+  margin: 0 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.map-expand-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 122, 26, 0.45);
+  background: rgba(12, 12, 12, 0.86);
+  color: #ff7a1a;
+  font-size: 18px;
+}
+
+.track-sheet {
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: #0b0b0b;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px 24px 0 0;
+}
+
+.track-eta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.eta-ring {
+  min-width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 2px solid #ff7a1a;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.track-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.track-actions button {
+  min-height: 46px;
+  border-radius: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.track-screen.is-map-fullscreen .track-header,
+.track-screen.is-map-fullscreen .track-sheet {
+  display: none;
+}
+
+.track-screen.is-map-fullscreen .track-map-wrap {
+  margin: 0;
+  border-radius: 0;
+  min-height: 100dvh;
+}
+
+@media (max-width: 600px) {
+  .app,
+  .app.framed {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .track-screen {
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  .track-header {
+    padding: 10px 14px 8px;
+  }
+
+  .track-title {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  .track-map-wrap {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    min-height: 58dvh;
+    flex: 1 1 auto;
+  }
+
+  .track-map-wrap .vsw {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    bottom: auto;
+    z-index: 30;
+  }
+
+  .track-sheet {
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+
+  .track-actions .btn,
+  .track-actions button,
+  .bar .btn {
+    font-size: 14px;
+    line-height: 1.2;
+    min-height: 48px;
+    padding: 10px 12px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 600px) {
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app,
+  .app.framed,
+  .scroll,
+  .superapp-shell,
+  .superapp-main {
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .track-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .track-map-wrap {
+    flex: 1 1 0;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .track-sheet {
+    flex: 0 0 auto;
+  }
+
+  /* В режиме карты на весь экран — без чёрных полей сверху и снизу */
+  .track-screen.is-map-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: 100vw;
+    height: 100dvh;
+    background: #000;
+  }
+
+  .track-screen.is-map-fullscreen .track-map-wrap {
+    width: 100%;
+    height: 100% !important;
+    min-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+}
+
+.track-sheet {
+  background: #0a0a0a;
+  border-top: 1px solid #1f1f1f;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.track-eta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eta-ring {
+  min-width: 56px;
+  height: 56px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 2px solid #ff7a00;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: #ff7a00;
+  flex-shrink: 0;
+}
+
+.eta-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eta-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #8d8a85;
+}
+
+.eta-value {
+  font-size: 16px;
+  color: #f4f1ec;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.track-btn {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #2b2b2b;
+}
+
+.track-btn.ghost {
+  background: #121212;
+  color: #f4f1ec;
+}
+
+.track-btn.ghost.danger {
+  border-color: #ff4d4d;
+  color: #ff4d4d;
+}
+
+.track-btn.primary {
+  background: #ff7a00;
+  border-color: #ff7a00;
+  color: #000;
+}
+
+.track-extra .bar {
+  display: none;
+}
+
+.track-extra .transit {
+  margin: 0;
+  padding: 8px 10px;
+}
+
+@media (max-width: 600px) {
+  .track-screen {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .track-map-wrap {
+    flex: 0 0 46dvh;
+    min-height: 280px;
+  }
+
+  .track-sheet {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .map-expand-btn {
+    top: 28px;
+    right: 12px;
+    z-index: 35;
+  }
+
+  .leaflet-control-attribution {
+    font-size: 8px !important;
+    opacity: 0.65;
+  }
+}

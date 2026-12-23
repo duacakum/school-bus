@@ -59,3 +59,90 @@ const post = (url: string, body?: unknown) =>
 export const getState = (t: string) => call<TrackState>(`/api/track/${t}`);
 export const setSkip = (t: string, skip: boolean) => post(`/api/track/${t}/${skip ? "skip" : "unskip"}`);
 export const sendSubscription = (t: string, sub: PushSubscriptionJSON) => post(`/api/track/${t}/subscribe`, sub);
+
+export interface ShopItem {
+  id: number;
+  slug: string;
+  name: string;
+  kind: string;
+  kaspi_phone: string | null;
+  payment_url: string | null;
+}
+
+export interface ProductItem {
+  id: number;
+  name: string;
+  unit?: string;
+  price_kzt: number;
+  in_stock: boolean;
+}
+
+export interface CreateOrderPayload {
+  shop_id: number;
+  customer_token?: string | null;
+  customer_phone: string;
+  address: string;
+  payment_note?: string | null;
+  items: { product_id: number; qty: number }[];
+}
+
+export interface CreateOrderResponse {
+  ok: boolean;
+  order_id?: number;
+  status?: string;
+  payment_status?: string;
+  total_kzt?: number;
+  payment?: {
+    shop_name: string;
+    kaspi_phone: string | null;
+    payment_url: string | null;
+  };
+  error?: string;
+}
+
+export const getShops = async (): Promise<{ shops: ShopItem[] }> => {
+  const r = await fetch("/api/shops");
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+};
+
+export const getShopProducts = async (
+  shopId: number
+): Promise<{ products: ProductItem[] }> => {
+  const r = await fetch(`/api/shops/${shopId}/products`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+};
+
+export const createOrder = async (
+  payload: CreateOrderPayload
+): Promise<CreateOrderResponse> => {
+  const r = await fetch("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return r.json();
+};
+
+export interface OrderStatusResponse {
+  ok: boolean;
+  order_id: number;
+  invoice: string;
+  status: string;
+  payment_status: string;
+  total_kzt: number;
+  address: string;
+  payment_note?: string | null;
+  customer_phone: string;
+  shop_name: string;
+  kaspi_phone?: string | null;
+  payment_url?: string | null;
+  error?: string;
+}
+
+export const getOrder = async (orderId: number): Promise<OrderStatusResponse> => {
+  const r = await fetch(`/api/orders/${orderId}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+};

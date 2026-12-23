@@ -90,3 +90,307 @@ h1.tone-now{color:var(--ac2)}h1.tone-warn{color:#ffb27a}
 .transit.over .t-arc{animation:ring-pulse 1.4s ease-in-out infinite}
 .transit.over .t-time{fill:var(--ac2)}
 @keyframes ring-pulse{50%{opacity:.35}}
+
+/* === Unified Super-App Shell (Dark + Orange) === */
+.superapp-shell {
+  position: relative;
+  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #060606;
+  color: #f5f5f5;
+  overflow: hidden;
+}
+.superapp-main {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 16px 86px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.superapp-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.superapp-hero h1 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  line-height: 1.15;
+  color: #ffffff;
+}
+.superapp-hero p {
+  margin: 0;
+  color: #a3a3a3;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.superapp-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 106, 0, 0.16);
+  border: 1px solid rgba(255, 106, 0, 0.45);
+  color: #ff7a1a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.superapp-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+.superapp-tile {
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #262626;
+  background: #121212;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+.superapp-tile strong {
+  font-size: 16px;
+}
+.superapp-tile span {
+  font-size: 13px;
+  color: #b3b3b3;
+  line-height: 1.35;
+}
+.superapp-tile.accent {
+  border-color: #ff6a00;
+  background: linear-gradient(145deg, rgba(255, 106, 0, 0.24), #121212 70%);
+}
+.superapp-card,
+.superapp-panel {
+  background: #121212;
+  border: 1px solid #242424;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.superapp-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.superapp-form {
+  display: flex;
+  gap: 8px;
+}
+.superapp-form input {
+  flex: 1;
+  min-width: 0;
+  background: #090909;
+  border: 1px solid #2f2f2f;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.superapp-recents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.superapp-chip {
+  background: #1b1b1b;
+  border: 1px solid #363636;
+  color: #ff8c3b;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.superapp-nav {
+  position: sticky;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: rgba(10, 10, 10, 0.96);
+  border-top: 1px solid #242424;
+  padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+  z-index: 900;
+}
+.superapp-nav button {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #8c8c8c;
+  padding: 8px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.superapp-nav button.active {
+  color: #ff6a00;
+  background: rgba(255, 106, 0, 0.12);
+}
+
+/* === Layout fixes for Framed iPhone & forms === */
+.superapp-main {
+  padding-top: 52px;
+  padding-bottom: 104px;
+}
+.superapp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.superapp-form input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+.superapp-form .btn {
+  width: 100%;
+  min-height: 44px;
+}
+.superapp-nav {
+  padding-bottom: 26px;
+}
+
+.superapp-panel--map {
+  padding: 0;
+  overflow: hidden;
+}
+.superapp-panel--map > div:first-child {
+  padding: 10px 12px 0;
+}
+/* superapp-panel--map fix */
+.superapp-panel--map {
+  position: relative;
+  padding: 0 0 8px;
+  gap: 8px;
+  overflow: hidden;
+}
+.superapp-panel--map .mapwrap {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 360px !important;
+  min-height: 320px !important;
+}
+.superapp-panel--map .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+.superapp-panel--map .mctl,
+.superapp-panel--map .vsw {
+  bottom: 12px !important;
+}
+/* parent-unframed-bottom-fix */
+.superapp-panel--map {
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  gap: 0 !important;
+  background: #000 !important;
+}
+
+.app:not(.framed).mapmode {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #000 !important;
+  --sab: 0px;
+}
+
+.app:not(.framed).mapmode .scroll {
+  position: relative !important;
+  grid-row: 1 !important;
+  height: auto !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: visible !important;
+}
+
+.app:not(.framed).mapmode .top {
+  position: relative !important;
+  top: auto !important;
+  padding: 8px 12px 6px !important;
+  z-index: 30 !important;
+  background: #000 !important;
+}
+
+.app:not(.framed).mapmode .mapwrap,
+.superapp-panel--map .mapwrap {
+  position: relative !important;
+  grid-row: 2 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 240px !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+
+.app:not(.framed).mapmode .mapwrap .leaflet-container,
+.superapp-panel--map .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.app:not(.framed).mapmode .mapwrap .mctl,
+.superapp-panel--map .mctl {
+  position: absolute !important;
+  left: 10px !important;
+  bottom: 10px !important;
+  top: auto !important;
+  z-index: 40 !important;
+}
+
+.app:not(.framed).mapmode .mapwrap .vsw,
+.superapp-panel--map .vsw {
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  top: auto !important;
+  z-index: 40 !important;
+}
+
+/* Эстетичный нижний блок без ощущения «провала» */
+.app:not(.framed).mapmode .bar,
+.app:not(.framed).mapmode footer,
+.superapp-panel--map .bar,
+.superapp-panel--map footer {
+  grid-row: 3 !important;
+  position: relative !important;
+  z-index: 30 !important;
+  margin: 0 !important;
+  padding: 8px 10px 8px !important;
+  gap: 8px !important;
+  background: #000 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.app:not(.framed).mapmode .bar button,
+.app:not(.framed).mapmode footer button {
+  border-radius: 10px !important;
+  min-height: 46px !important;
+}

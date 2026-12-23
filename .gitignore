@@ -3,3 +3,8 @@ data.db
 __pycache__/
 node_modules/
 frontend/dist/
+
+# Local backups and sqlite dumps
+*.bak
+*.bak.*
+data.db*
