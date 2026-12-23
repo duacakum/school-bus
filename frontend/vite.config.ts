@@ -4,9 +4,13 @@ import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   plugins: [react()],
-  envDir: fileURLToPath(new URL("..", import.meta.url)),   // читаем общий .env в корне (в сайт попадают только переменные VITE_*)
+  base: "/school-bus/",
+  envDir: fileURLToPath(new URL("..", import.meta.url)),
   server: {
     port: 5173,
-    proxy: { "/api": "http://localhost:8000", "/ws": { target: "ws://localhost:8000", ws: true } },
+    proxy: {
+      "/api": "http://localhost:8000",
+      "/ws": { target: "ws://localhost:8000", ws: true },
+    },
   },
 });
