@@ -141,6 +141,7 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
       return;
     }
     setSubmitting(true);
+    setError("");
     try {
       const res: CreateOrderResponse = await createOrder({
         shop_id: shopId,
@@ -150,14 +151,15 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
         payment_note: note.trim() || null,
         items,
       });
-      if (!res.ok || !res.order_id) {
+      const orderId = res.order_id ?? res.id;
+      if (!res.ok || !orderId) {
         setError(res.error || "Не удалось оформить заказ.");
         return;
       }
-      localStorage.setItem(STORAGE_KEY, String(res.order_id));
+      localStorage.setItem(STORAGE_KEY, String(orderId));
       setOrderInfo({
         ok: true,
-        order_id: res.order_id,
+        order_id: orderId,
         invoice: `INV-${res.order_id ?? res.id ?? ""}`,
         status: res.status || "awaiting_payment",
         payment_status: res.payment_status || "unpaid",
