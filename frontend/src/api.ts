@@ -100,8 +100,11 @@ export interface CreateOrderResponse {
   error?: string;
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+const apiUrl = (path: string) => `${API_BASE}${path}`;
+
 export const getShops = async (): Promise<{ shops: ShopItem[] }> => {
-  const r = await fetch("/api/shops");
+  const r = await fetch(apiUrl("/api/shops"));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
@@ -109,7 +112,7 @@ export const getShops = async (): Promise<{ shops: ShopItem[] }> => {
 export const getShopProducts = async (
   shopId: number
 ): Promise<{ products: ProductItem[] }> => {
-  const r = await fetch(`/api/shops/${shopId}/products`);
+  const r = await fetch(apiUrl(`/api/shops/${shopId}/products`));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
@@ -117,7 +120,7 @@ export const getShopProducts = async (
 export const createOrder = async (
   payload: CreateOrderPayload
 ): Promise<CreateOrderResponse> => {
-  const r = await fetch("/api/orders", {
+  const r = await fetch(apiUrl("/api/orders"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -142,7 +145,7 @@ export interface OrderStatusResponse {
 }
 
 export const getOrder = async (orderId: number): Promise<OrderStatusResponse> => {
-  const r = await fetch(`/api/orders/${orderId}`);
+  const r = await fetch(apiUrl(`/api/orders/${orderId}`));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
