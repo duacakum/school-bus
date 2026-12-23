@@ -158,7 +158,7 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
       setOrderInfo({
         ok: true,
         order_id: res.order_id,
-        invoice: `INV-${res.order_id}`,
+        invoice: `INV-${res.order_id ?? res.id ?? ""}`,
         status: res.status || "awaiting_payment",
         payment_status: res.payment_status || "unpaid",
         total_kzt: res.total_kzt ?? totalKzt,
@@ -170,7 +170,14 @@ export const OrderCheckout: React.FC<Props> = ({ customerToken, onClose }) => {
         payment_url: res.payment?.payment_url || null,
       });
       setQtyMap({});
-      refreshOrder(res.order_id);
+        const createdId = res.order_id ?? res.id;
+        if (createdId) {
+          try {
+            await refreshOrder(createdId);
+          } catch (_) {
+            // не затираем успешное оформление заказа
+          }
+        }
     } catch (err) {
       setError(String(err));
     } finally {

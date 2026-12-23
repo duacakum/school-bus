@@ -98,6 +98,7 @@ export interface CreateOrderResponse {
     payment_url: string | null;
   };
   error?: string;
+  id?: string;
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
@@ -125,6 +126,7 @@ export const createOrder = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+  if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
 
